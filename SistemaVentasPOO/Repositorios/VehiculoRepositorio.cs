@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Microsoft.Data.SqlClient;
 using SistemaVentasPOO.Datos;
@@ -9,21 +8,50 @@ namespace SistemaVentasPOO.Repositorios
 {
     public class VehiculoRepositorio
     {
-        public void Guardar(Vehiculo vehiculo)
+        public List<Vehiculo> ObtenerTodos()
         {
-            using (SqlConnection conexion =
-                ConexionBD.ObtenerConexion())
+            List<Vehiculo> lista = new List<Vehiculo>();
+
+            using (SqlConnection conexion = ConexionBD.ObtenerConexion())
             {
                 conexion.Open();
 
-                string sql =
-                    @"INSERT INTO Vehiculos
+                string sql = "SELECT * FROM Vehiculos";
+
+                using (SqlCommand comando = new SqlCommand(sql, conexion))
+                using (SqlDataReader lector = comando.ExecuteReader())
+                {
+                    while (lector.Read())
+                    {
+                        lista.Add(new Vehiculo
+                        {
+                            IdVehiculo = Convert.ToInt32(lector["IdVehiculo"]),
+                            IdCliente = Convert.ToInt32(lector["IdCliente"]),
+                            Marca = lector["Marca"].ToString(),
+                            Modelo = lector["Modelo"].ToString(),
+                            Anio = Convert.ToInt32(lector["Anio"]),
+                            Placas = lector["Placas"].ToString(),
+                            Color = lector["Color"].ToString()
+                        });
+                    }
+                }
+            }
+
+            return lista;
+        }
+
+        public void Guardar(Vehiculo vehiculo)
+        {
+            using (SqlConnection conexion = ConexionBD.ObtenerConexion())
+            {
+                conexion.Open();
+
+                string sql = @"INSERT INTO Vehiculos
                     (IdCliente, Marca, Modelo, Anio, Placas, Color)
                     VALUES
                     (@IdCliente, @Marca, @Modelo, @Anio, @Placas, @Color)";
 
-                using (SqlCommand comando =
-                    new SqlCommand(sql, conexion))
+                using (SqlCommand comando = new SqlCommand(sql, conexion))
                 {
                     AgregarParametros(comando, vehiculo);
                     comando.ExecuteNonQuery();
@@ -31,55 +59,13 @@ namespace SistemaVentasPOO.Repositorios
             }
         }
 
-        public List<Vehiculo> ObtenerTodos()
-        {
-            List<Vehiculo> vehiculos =
-                new List<Vehiculo>();
-
-            using (SqlConnection conexion =
-                ConexionBD.ObtenerConexion())
-            {
-                conexion.Open();
-
-                string sql = "SELECT * FROM Vehiculos";
-
-                using (SqlCommand comando =
-                    new SqlCommand(sql, conexion))
-                using (SqlDataReader lector =
-                    comando.ExecuteReader())
-                {
-                    while (lector.Read())
-                    {
-                        Vehiculo vehiculo = new Vehiculo
-                        {
-                            IdVehiculo =
-                                Convert.ToInt32(lector["IdVehiculo"]),
-                            IdCliente =
-                                Convert.ToInt32(lector["IdCliente"]),
-                            Marca = lector["Marca"].ToString(),
-                            Modelo = lector["Modelo"].ToString(),
-                            Anio = Convert.ToInt32(lector["Anio"]),
-                            Placas = lector["Placas"].ToString(),
-                            Color = lector["Color"].ToString()
-                        };
-
-                        vehiculos.Add(vehiculo);
-                    }
-                }
-            }
-
-            return vehiculos;
-        }
-
         public void Modificar(Vehiculo vehiculo)
         {
-            using (SqlConnection conexion =
-                ConexionBD.ObtenerConexion())
+            using (SqlConnection conexion = ConexionBD.ObtenerConexion())
             {
                 conexion.Open();
 
-                string sql =
-                    @"UPDATE Vehiculos SET
+                string sql = @"UPDATE Vehiculos SET
                     IdCliente = @IdCliente,
                     Marca = @Marca,
                     Modelo = @Modelo,
@@ -88,10 +74,10 @@ namespace SistemaVentasPOO.Repositorios
                     Color = @Color
                     WHERE IdVehiculo = @IdVehiculo";
 
-                using (SqlCommand comando =
-                    new SqlCommand(sql, conexion))
+                using (SqlCommand comando = new SqlCommand(sql, conexion))
                 {
                     AgregarParametros(comando, vehiculo);
+
                     comando.Parameters.AddWithValue(
                         "@IdVehiculo", vehiculo.IdVehiculo);
 
@@ -102,16 +88,14 @@ namespace SistemaVentasPOO.Repositorios
 
         public void Eliminar(int idVehiculo)
         {
-            using (SqlConnection conexion =
-                ConexionBD.ObtenerConexion())
+            using (SqlConnection conexion = ConexionBD.ObtenerConexion())
             {
                 conexion.Open();
 
-                string sql =
-                    "DELETE FROM Vehiculos WHERE IdVehiculo = @IdVehiculo";
+                string sql = @"DELETE FROM Vehiculos
+                               WHERE IdVehiculo = @IdVehiculo";
 
-                using (SqlCommand comando =
-                    new SqlCommand(sql, conexion))
+                using (SqlCommand comando = new SqlCommand(sql, conexion))
                 {
                     comando.Parameters.AddWithValue(
                         "@IdVehiculo", idVehiculo);
@@ -126,14 +110,19 @@ namespace SistemaVentasPOO.Repositorios
         {
             comando.Parameters.AddWithValue(
                 "@IdCliente", vehiculo.IdCliente);
+
             comando.Parameters.AddWithValue(
                 "@Marca", vehiculo.Marca);
+
             comando.Parameters.AddWithValue(
                 "@Modelo", vehiculo.Modelo);
+
             comando.Parameters.AddWithValue(
                 "@Anio", vehiculo.Anio);
+
             comando.Parameters.AddWithValue(
                 "@Placas", vehiculo.Placas);
+
             comando.Parameters.AddWithValue(
                 "@Color", vehiculo.Color);
         }

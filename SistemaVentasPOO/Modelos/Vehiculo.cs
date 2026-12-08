@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SistemaVentasPOO.Modelos
+﻿namespace SistemaVentasPOO.Modelos
 {
     public class Vehiculo
     {
@@ -26,9 +20,7 @@ namespace SistemaVentasPOO.Modelos
 
         public string MostrarInformacion()
         {
-            return Marca + " " + Modelo +
-                   " - " + Placas;
+            return Marca + " " + Modelo + " - " + Placas;
         }
     }
 }
-
